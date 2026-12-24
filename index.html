@@ -59,11 +59,12 @@ dialog h3,.w6{grid-column:span 6}.w3{grid-column:span 3}.w2{grid-column:span 2}d
 #warn{grid-column:span 6}#warn ul{margin:0;padding-left:20px}
 .box{background:var(--fill);border-radius:6px;padding:10px 14px}.box.bad{background:var(--redbg);color:var(--red);font-weight:500}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}.two p+p{margin-top:12px}.two label{display:flex;flex-direction:column;justify-content:space-between}.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.res{margin-bottom:14px}.res big{display:block;font-size:44px;font-weight:700;line-height:1.1}
 .sum{display:grid;justify-content:end;grid-template-columns:auto auto;gap:4px 24px;margin:16px 0 22px;align-items:center}
 .sum big{font-size:28px;font-weight:700}.sum input{width:9em;text-align:right}
 #it th:first-child{width:42%}#it td{padding:4px}#it input{border-color:transparent;background:none}#it input[aria-invalid=true]{border-color:var(--red)}#it td.n{padding:14px 10px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:6px;font-weight:500;width:max-content;max-width:calc(100vw - 32px);z-index:9}#toast:empty{display:none}
-@media(max-width:820px){.filters,.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.filters>:first-child{grid-column:span 2}}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr);gap:8px}.filters,.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.filters>:first-child{grid-column:span 2}}
 @media(max-width:700px){h2{font-size:28px}.case{grid-template-columns:minmax(0,1fr)}.acts{justify-content:start}.bar{grid-template-columns:6.5em minmax(0,1fr) 7em;font-size:15px}
 .stack thead{display:none}.stack tr{display:block;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:10px}.stack tr.w{background:var(--redbg)}.stack td{display:grid;grid-template-columns:7.5em minmax(0,1fr);border:0;padding:4px 0;text-align:left;background:none!important;white-space:normal}.stack td::before{content:attr(data-l);color:var(--soft)}.stack td>*{grid-column:2}.stack td:empty{display:none}
 #it input{border-color:var(--line)}.w2,.w3{grid-column:span 6}dialog form .h{grid-column:span 3}}
@@ -105,7 +106,7 @@ const FORMAS=['Pix','Boleto','Dinheiro','Cartão','Transferência','Cheque'];
 const KEY='construtora-prototipo-1';
 
 // ---------- dados ----------
-let S,ui={ed:null,f:{q:'',obra:'',tipo:'',per:'',sit:''}},rasc=null;
+let S,ui={ed:null,c:{k:'tipo',obra:'',de:'',ate:'',custo:10000,imp:6,lucro:20,comp:8,larg:6,esp:12,perda:10},f:{q:'',obra:'',tipo:'',per:'',sit:''}},rasc=null;
 const id=()=>++S.seq;
 const obra=i=>S.obras.find(o=>o.id==i)||{nome:'(sem obra)'};
 const func=i=>S.funcs.find(o=>o.id==i)||{nome:'?',funcao:'?'};
@@ -156,7 +157,7 @@ function exemplo(){
 function vazio(){const p=S.papel,e=S.empresa,t=S.tel;S={seq:0,papel:p,empresa:e,tel:t,obras:[],funcs:[],contratos:[],gastos:[],orcs:[],log:[]}}
 
 // ---------- telas ----------
-const VIEWS={gastos:'Gastos',obras:'Obras',funcionarios:'Funcionários',orcamentos:'Orçamentos',historico:'Histórico'};
+const VIEWS={gastos:'Gastos',obras:'Obras',funcionarios:'Funcionários',orcamentos:'Orçamentos',calculos:'Cálculos',historico:'Histórico'};
 const view=()=>VIEWS[location.hash.slice(1)]?location.hash.slice(1):'gastos';
 const td=(l,h,c='')=>`<td data-l="${l}" class="${c}">${h}</td>`;
 const tab=(cols,rows,foot='',cls='')=>`<div class="scroll"><table class="stack ${cls}"><thead><tr>${cols.map(c=>c[0]=='>'?`<th class="n">${c.slice(1)}</th>`:`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${cols.length}">Nada por aqui ainda.</td></tr>`}</tbody>${foot}</table></div>`;
@@ -168,8 +169,8 @@ function render(){
   const v=view(),nc=S.gastos.filter(g=>g.sit=='conferir').length;
   $('papel').value=S.papel;
   $('nav').innerHTML=Object.entries(VIEWS).map(([k,t])=>`<a href="#${k}"${k==v?' aria-current="page"':''}>${t}${k=='gastos'&&nc?` <b aria-label="${nc} para conferir">${nc}</b>`:''}</a>`).join('');
-  $('main').innerHTML={gastos:vGastos,obras:vObras,funcionarios:vFuncs,orcamentos:vOrcs,historico:vLog}[v]();
-  if(v=='gastos')linhas();if(v=='orcamentos'&&ui.ed)somas();
+  $('main').innerHTML={gastos:vGastos,obras:vObras,funcionarios:vFuncs,orcamentos:vOrcs,calculos:vCalc,historico:vLog}[v]();
+  if(v=='gastos')linhas();if(v=='calculos'){calcula();contas()}if(v=='orcamentos'&&ui.ed)somas();
   const dl=(i,a)=>$(i).innerHTML=[...new Set(a)].map(x=>`<option value="${esc(x)}">`).join('');
   dl('funcs',['Laje','Pedreiro','Pintura','Eletricista','Encanador','Armador','Carpinteiro','Servente',...S.funcs.map(f=>f.funcao)]);
   dl('forn',S.gastos.map(g=>g.quem));dl('descs',S.gastos.filter(g=>!g.contrato).map(g=>g.desc))}
@@ -191,14 +192,14 @@ function linhas(){
   $('bars').innerHTML=pt.map(([k,v])=>`<div class="bar"><span>${k}</span><i style="width:${v/mx*100}%"></i><span>${brl(v)}</span></div>`).join('')||'<p class="soft">Nenhum gasto confirmado com este filtro.</p>';
   const sit={ok:'<span class="s ok">Certo</span>',conferir:'<span class="s bad">Conferir</span>',cancelado:'<span class="s">Cancelado</span>'};
   $('lin').innerHTML=tab(['Data','O que foi pago','Obra','Tipo','Pago para','Forma','>Total','Lançado por','Situação',''],l.map(g=>`<tr class="${g.sit=='cancelado'?'x':g.sit=='conferir'?'w':''}">${td('Data',dt(g.data))}${td('O que',`<span>${esc(g.desc)}<small>${show(g.qtd)} ${esc(g.un)} × ${brl(g.valor)}</small></span>`)}${td('Obra',esc(obra(g.obra).nome))}${td('Tipo',g.tipo)}${td('Pago para',esc(g.quem))}${td('Forma',g.forma)}${td('Total',brl(g.total),'n')}${td('Lançado por',g.por)}${td('Situação',sit[g.sit],'k')}${td('',btn('gasto',g.sit=='cancelado'?'Reabrir':'Editar',g.id,'t'),'k')}</tr>`).join(''),
-  `<tfoot><tr><td colspan="6" data-l="">Total confirmado</td>${td('Total',brl(t),'n')}<td colspan="3"></td></tr></tfoot>`,'gs')+`<p style="margin-top:10px">${btn('csv','Baixar esta tabela para o Excel')}</p>`}
+  `<tfoot><tr><td colspan="6" data-l="">Total confirmado</td>${td('Total',brl(t),'n')}<td colspan="3"></td></tr></tfoot>`,'gs')+`<p style="margin-top:10px">${btn('sai','Baixar em Excel','','')} ${btn('saiPdf','Baixar em PDF')}</p>`}
 
 function vObras(){return`<div class="head"><h2>Obras</h2>${btn('obra','Nova obra','','p')}</div>`+tab(['Obra','Cliente','>Valor fechado','>Já gasto','>Ainda sobra','Gasto do valor',''],S.obras.map(o=>{const g=sum(S.gastos.filter(x=>x.obra==o.id&&x.sit=='ok'),x=>x.total),p=o.valor?g/o.valor*100:0;return`<tr>${td('Obra',`<strong>${esc(o.nome)}</strong>`)}${td('Cliente',esc(o.cliente))}${td('Valor fechado',brl(o.valor),'n')}${td('Já gasto',brl(g),'n')}${td('Ainda sobra',`<span class="${o.valor<g?'s bad':''}">${brl(cent(o.valor-g))}</span>`,'n')}${td('Gasto',`<div>${show(Math.round(p*10)/10)}%<div class="meter${p>100?' o':''}"><i style="width:${Math.min(p,100)}%"></i></div></div>`)}${td('',`<span>${btn('vergastos','Ver gastos',o.id,'t')}${btn('obra','Editar',o.id,'t')}</span>`)}</tr>`}).join(''))}
 
 function vFuncs(){
   const st=c=>{const s=situ(c),d=dist(c.fim,dia(0));return`<span><span class="s ${s=='Trabalhando'?'ok':''}">${s}</span>${s=='Trabalhando'?`<small>${d?`termina em ${d} ${d==1?'dia':'dias'}`:'termina hoje'}</small>`:''}</span>`};
   return`<section><div class="head"><h2>Contratos</h2>${btn('contrato','Novo contrato','','p')}</div>
-  ${tab(['Funcionário','Serviço','Obra','Período','Situação','>Combinado','>Pago',''],[...S.contratos].sort((a,b)=>a.fim<b.fim?1:-1).map(c=>{const p=sum(S.gastos.filter(g=>g.contrato==c.id&&g.sit=='ok'),g=>g.total);return`<tr>${td('Funcionário',`<strong>${esc(func(c.func).nome)}</strong>`)}${td('Serviço',esc(c.servico))}${td('Obra',esc(obra(c.obra).nome))}${td('Período',`${dt(c.ini)} a ${dt(c.fim)}`)}${td('Situação',st(c))}${td('Combinado',brl(c.valor),'n')}${td('Pago',`<div>${brl(p)}<div class="meter${p>c.valor?' o':''}"><i style="width:${Math.min(100,p/c.valor*100)}%"></i></div></div>`,'n')}${td('',`<span>${btn('pagar','Pagar',c.id,'t')}${btn('contrato','Editar',c.id,'t')}</span>`)}</tr>`}).join(''))}</section>
+  ${tab(['Funcionário','Serviço','Obra','Período','Situação','>Combinado','>Pago',''],[...S.contratos].sort((a,b)=>a.fim<b.fim?1:-1).map(c=>{const p=conf(c);return`<tr>${td('Funcionário',`<strong>${esc(func(c.func).nome)}</strong>`)}${td('Serviço',esc(c.servico))}${td('Obra',esc(obra(c.obra).nome))}${td('Período',`${dt(c.ini)} a ${dt(c.fim)}`)}${td('Situação',st(c))}${td('Combinado',brl(c.valor),'n')}${td('Pago',`<div>${brl(p)}<div class="meter${p>c.valor?' o':''}"><i style="width:${Math.min(100,p/c.valor*100)}%"></i></div></div>`,'n')}${td('',`<span>${btn('pagar','Pagar',c.id,'t')}${btn('contrato','Editar',c.id,'t')}</span>`)}</tr>`}).join(''))}</section>
   <section><div class="head"><h2>Funcionários</h2>${btn('func','Novo funcionário')}</div>
   ${tab(['Nome','Função','Telefone','Agora',''],S.funcs.map(f=>{const c=S.contratos.find(c=>c.func==f.id&&situ(c)=='Trabalhando');return`<tr>${td('Nome',`<strong>${esc(f.nome)}</strong>`)}${td('Função',esc(f.funcao))}${td('Telefone',esc(f.tel))}${td('Agora',c?`<span class="s ok">Em ${esc(obra(c.obra).nome)}</span>`:'<span class="soft">Sem contrato no momento</span>')}${td('',btn('func','Editar',f.id,'t'))}</tr>`}).join(''))}</section>`}
 
@@ -208,7 +209,7 @@ function vOrcs(){
   return`<div class="head"><h2>Orçamentos</h2>${btn('orc','Novo orçamento','','p')}</div>`+tab(['Número','Cliente','Serviço','Data','>Valor','Situação',''],[...S.orcs].sort((a,b)=>b.num-a.num).map(o=>`<tr>${td('Número',numO(o))}${td('Cliente',`<strong>${esc(o.cliente||'Sem nome')}</strong>`)}${td('Serviço',esc(o.servico))}${td('Data',dt(o.data))}${td('Valor',brl(totOrc(o).t),'n')}${td('Situação',`<span class="s ${o.status=='Aprovado'?'ok':''}">${o.status}</span>`)}${td('',`<span>${btn('ver','Ver',o.id,'t')}${btn('abrir','Editar',o.id,'t')}${btn('pdf','PDF',o.id,'t')}${btn('copiar','Copiar',o.id,'t')}</span>`)}</tr>`).join(''))}
 function vEd(o){
   const f=(k,l,t='text')=>`<label>${l}<input id="o-${k}" data-o="${k}" type="${t}" value="${esc(k=='validade'?show(o[k]):o[k])}"></label>`;
-  return`<div class="head"><div>${btn('voltar','Voltar para a lista','','t')}<h2>Orçamento ${numO(o)}</h2><p class="soft">Salva sozinho enquanto você preenche.</p></div><div class="acts">${o.status=='Aprovado'&&!S.obras.some(x=>x.orc==o.id)?btn('virar','Criar obra com este orçamento',o.id):''}${btn('ver','Ver como o cliente vê',o.id)}${btn('pdf','Baixar PDF',o.id,'p')}</div></div>
+  return`<div class="head"><div>${btn('voltar','Voltar para a lista','','t')}<h2>Orçamento ${numO(o)}</h2><p class="soft">Salva sozinho enquanto você preenche.</p></div><div class="acts">${o.status=='Aprovado'&&!S.obras.some(x=>x.orc==o.id)?btn('virar','Criar obra com este orçamento',o.id):''}${btn('ver','Ver como o cliente vê',o.id)}${btn('orcXls','Baixar Excel',o.id)}${btn('pdf','Baixar PDF',o.id,'p')}</div></div>
   <div class="grid">${f('cliente','Cliente')}${f('contato','Telefone ou e-mail')}${f('data','Data','date')}${f('validade','Vale por quantos dias')}
   <label style="grid-column:span 2">Serviço<input id="o-servico" data-o="servico" value="${esc(o.servico)}"></label><label>Situação<select id="o-status" data-o="status">${opts(['Rascunho','Enviado','Aprovado','Recusado'],o.status)}</select></label></div>
   ${tab(['Item','>Quantidade','Unidade','>Preço unitário','>Total',''],o.itens.map((i,n)=>{const c=(k,l,v,x='')=>td(l,`<input id="i-${n}-${k}" data-it="${n}" data-k="${k}" aria-label="${l}" ${x} value="${esc(v)}">`);return`<tr>${c('desc','Item',i.desc)}${c('qtd','Quantidade',show(i.qtd),'inputmode="decimal" style="text-align:right"')}${c('un','Unidade',i.un)}${c('valor','Preço unitário',show(i.valor),'inputmode="decimal" style="text-align:right"')}${td('Total',`<span id="t-${n}"></span>`,'n')}${td('',btn('tirar','Tirar',n,'t'))}</tr>`}).join(''),'','" id="it')}
@@ -217,6 +218,38 @@ function vEd(o){
   <div class="grid"><label style="grid-column:span 2">Forma de pagamento<input id="o-pagamento" data-o="pagamento" value="${esc(o.pagamento)}"></label><label style="grid-column:span 2">Observações<input id="o-obs" data-o="obs" value="${esc(o.obs)}"></label>
   <label style="grid-column:span 2">Nome da empresa no PDF<input id="e-empresa" data-e="empresa" value="${esc(S.empresa)}"></label><label style="grid-column:span 2">Contato da empresa no PDF<input id="e-tel" data-e="tel" value="${esc(S.tel)}"></label></div>`}
 function somas(){const o=S.orcs.find(x=>x.id==ui.ed);if(!o)return;const t=totOrc(o);o.itens.forEach((i,n)=>$('t-'+n).textContent=brl(cent(i.qtd*i.valor)));$('o-s').textContent=brl(t.s);$('o-t').textContent=brl(t.t)}
+
+// ---------- cálculos ----------
+// Cada cálculo devolve uma tabela pronta: a mesma vai para a tela, o PDF e o Excel
+const pc=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+const CALC={
+ tipo:{n:'Gastos por tipo',datas:1,f(c){const g=S.gastos.filter(g=>g.sit=='ok'&&(!c.obra||g.obra==c.obra)&&(!c.de||g.data>=c.de)&&(!c.ate||g.data<=c.ate)),t=sum(g,x=>x.total);
+  return{big:brl(t),txt:'gastos no período escolhido.',cols:[['Tipo de gasto'],['Lançamentos','num',1],['Total','brl',1],['Parte do total','pct']],rows:TIPOS.map(k=>{const l=g.filter(x=>x.tipo==k),v=sum(l,x=>x.total);return[k,l.length,v,t?v/t:0]}).filter(x=>x[1]).sort((a,b)=>b[2]-a[2])}}},
+ falta:{n:'Quanto falta pagar aos funcionários',f(c){const rows=S.contratos.filter(k=>!c.obra||k.obra==c.obra).map(k=>{const p=conf(k);return[func(k.func).nome,k.servico,obra(k.obra).nome,k.valor,p,cent(Math.max(0,k.valor-p))]}).sort((a,b)=>b[5]-a[5]);
+  return{big:brl(sum(rows,x=>x[5])),txt:'ainda a pagar nos contratos.',cols:[['Funcionário'],['Serviço'],['Obra'],['Combinado','brl',1],['Pago','brl',1],['Falta pagar','brl',1]],rows}}},
+ sobra:{n:'Quanto sobra em cada obra',f(c){const rows=S.obras.filter(o=>!c.obra||o.id==c.obra).map(o=>{const g=sum(S.gastos.filter(x=>x.obra==o.id&&x.sit=='ok'),x=>x.total),f=sum(S.contratos.filter(k=>k.obra==o.id),k=>Math.max(0,k.valor-conf(k))),s=cent(o.valor-g-f);return[o.nome,o.valor,g,f,s,o.valor?s/o.valor:0]});
+  return{big:brl(sum(rows,x=>x[4])),txt:'sobrariam hoje, sem contar compras e contratos que ainda não foram lançados.',cols:[['Obra'],['Valor fechado','brl',1],['Já gasto','brl',1],['Falta pagar a funcionários','brl',1],['Sobra até agora','brl',1],['Parte do valor','pct']],rows}}}};
+const conf=c=>sum(S.gastos.filter(g=>g.contrato==c.id&&g.sit=='ok'),g=>g.total);
+const fmt=(v,k)=>k=='brl'?brl(v):k=='pct'?pc(v*100):k=='num'?show(v):k=='data'?dt(v):String(v??'');
+function spec(){const c=ui.c,k=CALC[c.k],r=k.f(c);return{...r,nome:k.n,info:[c.obra?'Obra: '+obra(c.obra).nome:'Todas as obras',...(k.datas&&(c.de||c.ate)?[`Período: ${c.de?'de '+dt(c.de)+' ':''}${c.ate?'até '+dt(c.ate):''}`.trim()]:[])]}}
+function vCalc(){const c=ui.c;return`<div class="head"><div><h2>Cálculos</h2><p class="soft">Estes cálculos são exemplos. Os que você usa no dia a dia a gente define juntos.</p></div></div>
+  <div class="grid"><label style="grid-column:span 2">O que calcular<select id="ck" data-c="k">${opts(Object.entries(CALC).map(([k,v])=>[k,v.n]),c.k)}</select></label><label style="grid-column:span 2">Obra<select id="cobra" data-c="obra">${opts(obrasL(),c.obra,'Todas as obras')}</select></label>
+  <label class="cd">De<input type="date" id="cde" data-c="de" value="${esc(c.de)}"></label><label class="cd">Até<input type="date" id="cate" data-c="ate" value="${esc(c.ate)}"></label></div>
+  <div id="cres" aria-live="polite"></div>
+  <div class="two"><section><h3>Preço com lucro</h3><div class="grid g3">${cc('custo','Custo (R$)')}${cc('imp','Impostos (%)')}${cc('lucro','Lucro (%)')}</div><p id="r-preco" class="box"></p><p>${btn('usar','Usar em um orçamento novo',1)}</p></section>
+  <section><h3>Concreto para laje</h3><div class="grid">${cc('comp','Comprimento (m)')}${cc('larg','Largura (m)')}${cc('esp','Espessura (cm)')}${cc('perda','Perda (%)')}</div><p id="r-conc" class="box"></p><p>${btn('usar','Usar em um orçamento novo',2)}</p></section></div>`}
+const cc=(k,l)=>`<label>${l}<input id="c-${k}" data-n="${k}" inputmode="decimal" value="${show(ui.c[k])}"></label>`;
+function calcula(){const r=spec(),pend=S.gastos.filter(g=>g.sit=='conferir'&&(!ui.c.obra||g.obra==ui.c.obra));document.querySelectorAll('.cd').forEach(e=>e.hidden=!CALC[ui.c.k].datas);
+  const cl=k=>k&&k!='data'?'n':'';
+  $('cres').innerHTML=`<p class="res"><big>${r.big}</big> ${r.txt}</p>${tab(r.cols.map(c=>(cl(c[1])?'>':'')+c[0]),r.rows.map(x=>`<tr>${x.map((v,i)=>td(r.cols[i][0],esc(fmt(v,r.cols[i][1])),cl(r.cols[i][1]))).join('')}</tr>`).join(''),r.rows.length?`<tfoot><tr>${r.cols.map((c,i)=>td(c[0],c[2]?fmt(sum(r.rows,x=>x[i]),c[1]):i?'':'Total',cl(c[1]))).join('')}</tr></tfoot>`:'')}
+  ${pend.length?`<p class="soft" style="margin-top:8px">${pend.length==1?'Fica de fora 1 lançamento':`Ficam de fora ${pend.length} lançamentos`} para conferir, de ${brl(sum(pend,g=>g.total))}.</p>`:''}
+  <p style="margin:12px 0 36px">${btn('calcXls','Baixar em Excel')} ${btn('calcPdf','Baixar em PDF')}</p>`}
+const ruim=ks=>ks.some(k=>Number.isNaN(ui.c[k]));
+const preco=()=>{const c=ui.c,t=(c.imp+c.lucro)/100;return ruim(['custo','imp','lucro'])||t>=1?NaN:cent(c.custo/(1-t))};
+const conc=()=>{const c=ui.c;return ruim(['comp','larg','esp','perda'])?NaN:Math.round(c.comp*c.larg*c.esp/100*(1+c.perda/100)*100)/100};
+function contas(){const c=ui.c,p=preco(),v=conc();
+  $('r-preco').innerHTML=Number.isNaN(p)?'Confira os números. Impostos e lucro somados precisam ficar abaixo de 100%.':`<strong>Cobrar ${brl(p)}</strong><br>${brl(cent(p*c.lucro/100))} de lucro e ${brl(cent(p*c.imp/100))} de impostos. As porcentagens são sobre o preço final.`;
+  $('r-conc').innerHTML=Number.isNaN(v)?'Confira os números.':`<strong>Pedir ${show(v)} m³</strong><br>Laje maciça, já com a perda. Lajes treliçadas usam menos concreto.`}
 
 function vLog(){return`<div class="head"><div><h2>Histórico</h2><p class="soft">Tudo o que foi lançado, corrigido ou cancelado, com quem fez e quando. Nada some.</p></div></div>
   ${tab(['Quando','Quem','O que fez','Detalhe'],S.log.slice(0,300).map(l=>`<tr>${td('Quando',new Date(l.ts).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))}${td('Quem',esc(l.quem))}${td('O que fez',esc(l.acao))}${td('Detalhe',esc(l.det))}</tr>`).join(''))}
@@ -291,6 +324,33 @@ function pdf(o){
   y+=22;if(y>280){d.addPage();y=40}d.setDrawColor(90);d.line(L,y,96,y);d.line(114,y,R,y);d.setFontSize(10);d.text(d.splitTextToSize(S.empresa||'',80)[0]||'',L,y+5);d.text(d.splitTextToSize(o.cliente||'Cliente',80)[0],114,y+5);
   return d.output('blob')}
 
+const slug=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+// Tabela genérica em PDF
+function pdfTab(r){const larga=r.cols.length>6,d=new jspdf.jsPDF({orientation:larga?'landscape':'portrait'}),W=larga?297:210,li=s=>String(s).replace(/\u00a0/g,' ');
+  d.setFillColor(255,210,26);d.rect(0,0,W,30,'F');d.setTextColor(22);d.setFont('helvetica','bold').setFontSize(18).text(r.nome,14,14);d.setFont('helvetica','normal').setFontSize(10).text(`${S.empresa}. Gerado em ${dt(dia(0))}.`,14,22);
+  r.info.forEach((t,i)=>d.text(d.splitTextToSize(t,W-28)[0],14,38+i*5));
+  const ali=Object.fromEntries(r.cols.map((c,i)=>[i,c[1]&&c[1]!='data'?{halign:'right',...(c[1]=='brl'?{minCellWidth:larga?24:30}:{})}:{}]));
+  d.autoTable({startY:36+r.info.length*5,margin:14,head:[r.cols.map(c=>c[0])],body:r.rows.map(x=>x.map((v,i)=>li(fmt(v,r.cols[i][1])))),foot:[r.cols.map((c,i)=>c[2]?li(fmt(sum(r.rows,x=>x[i]),c[1])):i?'':'Total')],showFoot:'lastPage',theme:'grid',styles:{fontSize:larga?8.5:9.5,textColor:22,lineColor:[215,213,205]},headStyles:{fillColor:[22,22,20],textColor:255},footStyles:{fillColor:[244,243,238],textColor:22},columnStyles:ali,didParseCell:c=>{if(c.section!='body'&&ali[c.column.index]?.halign)c.cell.styles.halign='right'}});
+  return d.output('blob')}
+// Tabela genérica em Excel, com as somas em fórmula para continuar a conta na planilha
+let exc;const carrega=()=>exc??=new Promise((ok,no)=>{const e=document.createElement('script');e.src=XL;e.onload=()=>ok(self.ExcelJS);e.onerror=()=>{exc=null;no()};document.head.append(e)});
+const XL="lib/exceljs.min.js";
+async function xlsTab(r){const E=await carrega(),b=new E.Workbook(),w=b.addWorksheet(r.aba||'Tabela'),n=r.cols.length,L=i=>w.getColumn(i+1).letter,F={brl:'"R$" #,##0.00',num:'#,##0.####',pct:'0.0%',data:'dd/mm/yyyy'};
+  const fundo=(row,c,f)=>{for(let i=1;i<=n;i++){const x=row.getCell(i);x.fill={type:'pattern',pattern:'solid',fgColor:{argb:c}};x.font=f}};
+  w.addRow([r.nome]).font={bold:true,size:16};w.addRow([`${S.empresa}. Gerado em ${dt(dia(0))}.`]);r.info.forEach(t=>w.addRow([t]));w.addRow([]);
+  const h=w.addRow(r.cols.map(c=>c[0]));fundo(h,'FFFFD21A',{bold:true});const a=h.number+1;
+  r.rows.forEach((x,j)=>{const row=w.addRow(x.map((v,i)=>{const[,k,,f]=r.cols[i];return k=='data'?new Date(v+'T00:00:00Z'):f?{formula:f(a+j,L),result:v}:v}));r.cols.forEach((c,i)=>{if(F[c[1]])row.getCell(i+1).numFmt=F[c[1]]})});
+  const z=a+r.rows.length-1;
+  const t=w.addRow(r.cols.map((c,i)=>c[2]?{formula:`SUM(${L(i)}${a}:${L(i)}${z})`,result:sum(r.rows,x=>x[i])}:i?'':r.rot||'Total'));fundo(t,'FFF4F3EE',{bold:true});r.cols.forEach((c,i)=>{if(c[2])t.getCell(i+1).numFmt=F[c[1]]});
+  if(r.desc){const q=L(n-1),v=sum(r.rows,x=>x[n-1]),l=(m,o)=>{const row=w.addRow([m]);row.font={bold:true};row.getCell(n).value=o;row.getCell(n).numFmt=F.brl;return row.number};const k=l('Desconto',r.desc);l('Total com desconto',{formula:`${q}${t.number}-${q}${k}`,result:cent(v-r.desc)})}
+  r.cols.forEach((c,i)=>w.getColumn(i+1).width=Math.min(42,Math.max(c[0].length+3,...r.rows.map(x=>fmt(x[i],c[1]).length+3),i&&c[1]=='brl'?15:0)));w.views=[{state:'frozen',ySplit:h.number}];
+  return new Blob([await b.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+async function sai(r,x){if(!r.rows.length)return avisa('Não há nada para baixar com esse filtro.');if(!x&&!self.jspdf)return avisa('O gerador de PDF não carregou. Verifique a internet.');
+  let b;try{b=x?await xlsTab(r):pdfTab(r)}catch{return avisa('Não consegui gerar o arquivo. Verifique a internet e tente de novo.')}
+  if(await baixa(`${slug(r.arq||r.nome)}.${x?'xlsx':'pdf'}`,b)){log(x?'Gerou Excel':'Gerou PDF',r.nome);save()}}
+const spG=x=>{const l=filtrados().filter(g=>x||g.sit!='cancelado'),fora=l.filter(g=>g.sit!='ok').length;
+  return{nome:'Gastos',aba:'Gastos',info:[`${l.length} lançamentos, conforme o filtro da tela.${fora?` ${fora} sem confirmação: não ${fora==1?'entra':'entram'} no total.`:''}`],cols:[['Data','data'],['O que foi pago'],['Obra'],['Tipo'],['Pago para'],['Quantidade','num'],['Unidade'],['Preço unitário','brl'],['Forma'],['Situação'],['Total confirmado','brl',1,x?(n,L)=>`IF(J${n}="Certo",ROUND(F${n}*H${n},2),0)`:0]],rows:l.map(g=>[g.data,g.desc,obra(g.obra).nome,g.tipo,g.quem,g.qtd,g.un,g.valor,g.forma,{ok:'Certo',conferir:'Conferir',cancelado:'Cancelado'}[g.sit],g.sit=='ok'?g.total:0])}};
+
 // ---------- eventos ----------
 let tt;const avisa=m=>{$('toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',4000)};
 const fim=()=>{save();render()};
@@ -311,7 +371,7 @@ const A={
   obra(i){abre('obra',i,i?{...obra(i)}:{})},vergastos(i){ui.f={q:'',obra:i,tipo:'',per:'',sit:''};location.hash='gastos'},
   func(i){abre('func',i,i?{...func(i)}:{})},
   contrato(i){if(!S.funcs.length)return avisa('Cadastre um funcionário primeiro.');if(!S.obras.length)return avisa('Cadastre uma obra primeiro, na tela Obras.');abre('contrato',i,i?{...contr(i)}:{servico:S.funcs[0].funcao,obra:S.obras[0].id,ini:dia(0),fim:dia(30)})},
-  orc(){const o={id:id(),num:Math.max(0,...S.orcs.map(x=>x.num))+1,cliente:'',contato:'',servico:'',data:dia(0),validade:15,status:'Rascunho',desconto:0,pagamento:'',obs:'',itens:[{desc:'',qtd:1,un:'un',valor:0}]};S.orcs.push(o);log('Criou orçamento',numO(o));ui.ed=o.id;fim();$('o-cliente').focus()},
+  orc(){const o={id:id(),num:Math.max(0,...S.orcs.map(x=>x.num))+1,cliente:'',contato:'',servico:'',data:dia(0),validade:15,status:'Rascunho',desconto:0,pagamento:'',obs:'',itens:[{desc:'',qtd:1,un:'un',valor:0}]};S.orcs.push(o);log('Criou orçamento',numO(o));ui.ed=o.id;fim();$('o-cliente')?.focus()},
   copiar(i){const a=S.orcs.find(x=>x.id==i),o={...structuredClone(a),id:id(),num:Math.max(...S.orcs.map(x=>x.num))+1,data:dia(0),status:'Rascunho'};S.orcs.push(o);log('Copiou orçamento',`${numO(a)} para ${numO(o)}`);ui.ed=o.id;fim();avisa(`Cópia criada como ${numO(o)}. O original continua salvo.`)},
   abrir(i){ui.ed=i;render();scrollTo(0,0)},voltar(){ui.ed=null;render()},
   item(){const o=S.orcs.find(x=>x.id==ui.ed);o.itens.push({desc:'',qtd:1,un:'un',valor:0});fim();$(`i-${o.itens.length-1}-desc`).focus()},
@@ -321,7 +381,11 @@ const A={
     if($('main').querySelector('[aria-invalid=true]'))return avisa('Há um número inválido, marcado em vermelho. Corrija antes do PDF.');
     if(pub&&!dls)return papel(o,true);
     if(await baixa(`orcamento-${numO(o)}-${norm(o.cliente).replace(/[^a-z0-9]+/g,'-')}.pdf`,pdf(o))){log('Gerou PDF',`Orçamento ${numO(o)}, ${o.cliente}, ${brl(totOrc(o).t)}`);save()}},
-  csv(){const q=s=>`"${String(s).replace(/"/g,'""')}"`,n=v=>String(v).replace('.',',');baixa('gastos.csv',new Blob(['\ufeff'+[['Data','O que foi pago','Obra','Tipo','Pago para','Quantidade','Unidade','Preço unitário','Total','Forma','Lançado por','Situação'],...filtrados().map(g=>[dt(g.data),g.desc,obra(g.obra).nome,g.tipo,g.quem,n(g.qtd),g.un,n(g.valor),n(g.total),g.forma,g.por,{ok:'Certo',conferir:'Conferir',cancelado:'Cancelado'}[g.sit]])].map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'}))},
+  sai(){sai(spG(1),1)},saiPdf(){sai(spG(0),0)},
+  calcXls(){sai({...spec(),aba:'Cálculo'},1)},calcPdf(){sai(spec(),0)},
+  orcXls(i){const o=S.orcs.find(x=>x.id==i);if(!o.itens.length)return avisa('Adicione pelo menos um item.');if($('main').querySelector('[aria-invalid=true]'))return avisa('Há um número inválido, marcado em vermelho. Corrija antes do Excel.');
+    const s=totOrc(o);sai({nome:`Orçamento ${numO(o)}`,arq:`orcamento-${numO(o)}-${o.cliente}`,aba:'Orçamento',rot:'Soma dos itens',desc:cent(s.s-s.t),info:[`Cliente: ${o.cliente}`,`Serviço: ${o.servico}`,`Data: ${dt(o.data)}`,...(o.pagamento?[`Pagamento: ${o.pagamento}`]:[])],cols:[['Item'],['Quantidade','num'],['Unidade'],['Preço unitário','brl'],['Total','brl',1,n=>`ROUND(B${n}*D${n},2)`]],rows:o.itens.map(i=>[i.desc,i.qtd,i.un,i.valor,cent(i.qtd*i.valor)])},1)},
+  usar(k){const c=ui.c,v=k==1?preco():conc();if(!(v>0))return avisa('Confira os números antes.');A.orc();const o=S.orcs.find(x=>x.id==ui.ed)||S.orcs.at(-1);o.itens=[k==1?{desc:'Serviço',qtd:1,un:'serviço',valor:v}:{desc:`Concreto para laje de ${show(c.comp)} × ${show(c.larg)} m, ${show(c.esp)} cm`,qtd:v,un:'m³',valor:0}];ui.abre=o.id;save();location.hash='orcamentos'},
   zerar(){abre('certeza',0,{t:'Apagar os dados deste navegador e começar em branco?',f:()=>{vazio();ui.ed=null}});$('ok').textContent='Apagar tudo'},
   repor(){abre('certeza',0,{t:'Apagar o que foi digitado e voltar aos exemplos?',f:()=>{exemplo();ui.ed=null}});$('ok').textContent='Voltar aos exemplos'},
   fecha(){$('dlg').close()}};
@@ -332,17 +396,19 @@ $('dlg').addEventListener('input',e=>{e.target.removeAttribute('aria-invalid');F
 $('papel').addEventListener('change',e=>{S.papel=e.target.value;fim()});
 $('main').addEventListener('input',e=>{const t=e.target,x=t.dataset,f={q:'q',fobra:'obra',ftipo:'tipo',fper:'per',fsit:'sit'}[t.id];
   if(f){ui.f[f]=t.value;linhas();return}
+  if(x.c){ui.c[x.c]=t.value;calcula();return}
+  if(x.n){ui.c[x.n]=t.value.trim()?num(t.value):0;t.setAttribute('aria-invalid',Number.isNaN(ui.c[x.n]));contas();return}
   const o=S.orcs.find(x=>x.id==ui.ed);if(x.e)S[x.e]=t.value;if(!o)return;
   const nu=(k)=>{const v=t.value.trim()?num(t.value):0;t.setAttribute('aria-invalid',Number.isNaN(v));return Number.isNaN(v)?0:v};
   if(x.it!=null)o.itens[x.it][x.k]=/qtd|valor/.test(x.k)?nu():t.value;
   else if(x.o=='status'){log('Mudou orçamento',`${numO(o)}: de ${o.status} para ${t.value}`);o.status=t.value;fim();$('o-status').focus();return}
   else if(x.o)o[x.o]=/desconto|validade/.test(x.o)?nu():t.value;
   somas();save()});
-addEventListener('hashchange',()=>{ui.ed=null;$('toast').textContent='';render();scrollTo(0,0)});
+addEventListener('hashchange',()=>{ui.ed=ui.abre||null;ui.abre=null;$('toast').textContent='';render();scrollTo(0,0)});
 
 // ---------- início ----------
 const h=self.claude?.hot;h?.snapshot?.(()=>({S,ui,D:D&&D.tipo!='certeza'?{tipo:D.tipo,i:D.i,v:{...D.v,...ler()}}:null}));
-const start=d=>{if(d?.S){S=d.S;ui=d.ui}else{try{S=JSON.parse(localStorage.getItem(KEY))}catch{}if(!S?.gastos)exemplo()}render();if(d?.D)abre(d.D.tipo,d.D.i,d.D.v)};
+const start=d=>{if(d?.S){S=d.S;ui={...ui,...d.ui}}else{try{S=JSON.parse(localStorage.getItem(KEY))}catch{}if(!S?.gastos)exemplo()}render();if(d?.D)abre(d.D.tipo,d.D.i,d.D.v)};
 h?.ready?h.ready(start):start(h?.data);
 }
 </script></body></html>
