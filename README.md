@@ -1,5 +1,5 @@
-# Controle da construtora
+# FMZ 2013 Subempreiteira
 
-Protótipo de sistema para construtora: gastos em tabela com alerta de erro, funcionários por função e contrato, orçamentos e cálculos, com arquivos em PDF e Excel.
+Protótipo da página da empresa (`index.html`) e do sistema de gestão (`sistema/`): gastos, funcionários por contrato, orçamentos e cálculos, com arquivos em PDF e Excel.
 
-Site estático, sem servidor. Os dados são exemplos inventados, e o que for digitado fica só no navegador de quem usa. Não coloque dados reais.
+Site estático, sem servidor nem login. Os dados são inventados, e o que for digitado fica só no navegador de quem usa. Não coloque dados reais.
